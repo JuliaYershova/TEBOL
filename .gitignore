@@ -12,6 +12,12 @@ data/raw/*
 artifacts/*/*
 !artifacts/*/.gitkeep
 
+# qualitative LIME / box examples shown in the paper (6 MB)
+!artifacts/qualitative/
+artifacts/qualitative/*
+!artifacts/qualitative/*.png
+!artifacts/qualitative/*.npz
+
 # captions ARE committed, gzipped: 181 MB -> 10.6 MB, and they cannot be
 # regenerated (temperature 1.0), so the code alone does not reproduce them
 !artifacts/captions/*/
