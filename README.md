@@ -93,3 +93,5 @@ Worked example: [`notebooks/tebol_multiclass.ipynb`](notebooks/tebol_multiclass.
 ```
 python scripts/25_multiclass.py
 ```
+
+The script reads the word vectors (`vocab.npz`), which are not committed, so on a fresh clone run `scripts/02_embed.py` first.
