@@ -49,6 +49,7 @@ _spec = importlib.util.spec_from_file_location(
 _stoch = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_stoch)
 stability = _stoch.stability
+stratified_head = _stoch.stratified_head
 
 PAIRS = ("acousticguitar_violin", "ambulance_firetruck", "ant_bee",
          "cucumber_zucchini", "hotpot_vase")
@@ -86,7 +87,8 @@ def run_pair(pair: str, arm: str, setup: int, topk: int, n: int,
                    for b in betas]).astype(np.float64)
 
     df = pd.read_parquet(words_path).sort_values(["stem", "rep", "pos"])
-    groups = [g for _, g in df.groupby(["stem", "rep"], sort=True)][:n]
+    groups = [g for _, g in df.groupby(["stem", "rep"], sort=True)]
+    groups = stratified_head(groups, [g["cls"].iloc[0] for g in groups], n)
 
     caps = []
     for g in groups:
