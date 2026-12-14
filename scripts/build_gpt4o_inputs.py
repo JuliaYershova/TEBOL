@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import pickle
 import sys
 import time
@@ -56,9 +57,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from tebol import arms as arms_mod  # noqa: E402
 from tebol import vectors_io as vio  # noqa: E402
 
-#: where the old run left its per-pair data
-SRC = Path("/Users/kjzg289/Library/CloudStorage/OneDrive-AZCollaboration/"
-           "study/2 semestr/Diplom/data")
+#: where the old run left its per-pair data (set TEBOL_DIPLOM_DATA)
+SRC = Path(os.environ.get("TEBOL_DIPLOM_DATA", ROOT / "data" / "diplom"))
 PAIR_DIR = {"ambulance_firetruck": "test_package_data1",
             "acousticguitar_violin": "test_package_data2",
             "ant_bee": "test_package_data3",
