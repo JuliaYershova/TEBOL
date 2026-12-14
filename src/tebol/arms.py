@@ -207,8 +207,12 @@ def load_classes(root: Path, classes: Sequence[str], arm_name: str,
     kept a word, and merges. Captions with no embedded word are dropped here
     rather than left as zero rows for the caller to notice.
     """
-    where = {c.name: p.name for p in sorted((root / "data" / "raw").iterdir())
-             if p.is_dir() for c in sorted(p.iterdir()) if c.is_dir()}
+    arm = ARMS[arm_name]
+    index_dir = root / "artifacts" / "embeddings" / arm.embedding / arm.index
+    where = {}
+    for f in sorted(index_dir.glob("*.npz")):
+        with np.load(f, allow_pickle=True) as z:
+            where.update({str(c): f.stem for c in np.unique(z["cls"])})
     missing = [c for c in classes if c not in where]
     if missing:
         raise ValueError(f"no images for {missing}; have {sorted(where)}")
