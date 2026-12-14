@@ -35,8 +35,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path("/Users/kjzg289/Library/CloudStorage/OneDrive-AZCollaboration/"
-            "study/2 semestr/Diplom/data")
+DATA = Path(os.environ.get("TEBOL_DIPLOM_DATA", ROOT / "data" / "diplom"))
 CKPT = Path.home() / ".cache/torch/hub/checkpoints/resnet50-0676ba61.pth"
 OUT_CSV = ROOT / "results" / "metrics" / "survey_gradcam.csv"
 OUT_IMG = ROOT / "artifacts" / "survey_gradcam_corrected"

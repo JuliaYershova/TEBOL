@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,8 +35,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-DATA = Path("/Users/kjzg289/Library/CloudStorage/OneDrive-AZCollaboration/"
-            "study/2 semestr/Diplom/data")
+DATA = Path(os.environ.get("TEBOL_DIPLOM_DATA", ROOT / "data" / "diplom"))
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "results" / "figures" / "qualitative"
 EMB = ROOT / "artifacts" / "probe_embeddings"
