@@ -15,9 +15,9 @@ gpt4o_binary,ambulance_firetruck,gpt4o_w07_all_25_fits,14330,float32,7.239480814
 gpt4o_binary,ambulance_firetruck,gpt4o_w07_all_25_fits,14330,float64,1.1102230246251565e-15
 gpt4o_binary,ant_bee,gpt4o_w07_all_25_fits,16640,float32,5.066394805908203e-07
 gpt4o_binary,ant_bee,gpt4o_w07_all_25_fits,16640,float64,1.3322676295501878e-15
-gpt4o_binary,cucumber_zucchini,gpt4o_w07_all_25_fits,11800,float32,1.89856759202911e-07
-gpt4o_binary,cucumber_zucchini,gpt4o_w07_all_25_fits,11800,float64,4.440892098500626e-16
-gpt4o_binary,hotpot_vase,gpt4o_w07_all_25_fits,12240,float32,4.810946330202626e-07
-gpt4o_binary,hotpot_vase,gpt4o_w07_all_25_fits,12240,float64,8.881784197001252e-16
+gpt4o_binary,cucumber_zucchini,gpt4o_w07_all_25_fits,11805,float32,2.100797635851137e-07
+gpt4o_binary,cucumber_zucchini,gpt4o_w07_all_25_fits,11805,float64,4.440892098500626e-16
+gpt4o_binary,hotpot_vase,gpt4o_w07_all_25_fits,12245,float32,5.279268537883297e-07
+gpt4o_binary,hotpot_vase,gpt4o_w07_all_25_fits,12245,float64,8.881784197001252e-16
 multiclass_food,cucumber+zucchini+hotpot,caption_w05_all_25_fits,87750,float32,8.010864258167771e-06
 multiclass_food,cucumber+zucchini+hotpot,caption_w05_all_25_fits,87750,float64,4.263256414560601e-14
