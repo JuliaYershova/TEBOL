@@ -61,6 +61,26 @@ def jaccard(a: set, b: set) -> float:
     return len(a & b) / len(a | b) if (a or b) else 1.0
 
 
+def stratified_head(items: list, classes: list, limit: int) -> list:
+    """The first `limit` items, taken evenly from every class.
+
+    `items` come sorted by image id, and ImageNet ids put one class of a pair
+    before the other, so a plain `items[:limit]` is the first class only.
+    Taking one item per class in turn keeps the choice deterministic and
+    leaves each class its share of `limit`, in the original order.
+    """
+    queues = {}
+    for i, c in enumerate(classes):
+        queues.setdefault(c, []).append(i)
+    queues = [queues[c] for c in sorted(queues)]
+    picked = []
+    for rank in range(max(map(len, queues), default=0)):
+        for q in queues:
+            if rank < len(q) and len(picked) < limit:
+                picked.append(q[rank])
+    return [items[i] for i in sorted(picked)]
+
+
 def stability(rankings: list[np.ndarray], topk: int) -> dict:
     """Agreement between several orderings of the same caption's words."""
     tops = [set(r[:topk].tolist()) for r in rankings]
@@ -108,7 +128,8 @@ def model_stability(pair: str, arm: str, setup: int, topk: int,
                    for b in betas]).astype(np.float64)     # [n_fits, n_vocab]
 
     df = pd.read_parquet(words).sort_values(["stem", "rep", "pos"])
-    groups = [g for _, g in df.groupby(["stem", "rep"], sort=True)][:limit]
+    groups = [g for _, g in df.groupby(["stem", "rep"], sort=True)]
+    groups = stratified_head(groups, [g["cls"].iloc[0] for g in groups], limit)
 
     out = []
     for g in groups:
@@ -145,8 +166,11 @@ def caption_stability(pair: str, arm: str, setup: int, topk: int,
     df = pd.read_parquet(path)
     pos_label = sorted(set(df["cls"]))[1]
 
+    stems = list(df.groupby("stem", sort=True))
+    stems = stratified_head(stems, [g["cls"].iloc[0] for _, g in stems], limit)
+
     out = []
-    for stem, g in itertools.islice(df.groupby("stem", sort=True), limit):
+    for stem, g in stems:
         tops = []
         for _, cap in g.groupby("rep", sort=True):
             toward = 1.0 if str(cap["pred_class"].iloc[0]) == pos_label else -1.0

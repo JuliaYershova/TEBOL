@@ -146,9 +146,9 @@ Mean pairwise overlap of the top-3 words across repeated runs, varying one sourc
 
 | source varied | SMER | LIME |
 |---|---:|---:|
-| refit on a different CV split | 0.940 | 0.942 |
-| captioner asked again (temp 1.0) | 0.571 | -- |
-| LIME's random_state | 1.000 | 0.978 |
+| refit on a different CV split | 0.941 | 0.942 |
+| captioner asked again (temp 1.0) | 0.559 | -- |
+| LIME's random_state | 1.000 | 0.976 |
 
 Refitting the model barely moves either method. **Regenerating the caption moves both a great deal** — the captioner's randomness, not the explainer's, is the dominant source of instability. SMER has no seed of its own: `z = β·e` involves no sampling, so its value on that row is 1.000 by construction.
 
