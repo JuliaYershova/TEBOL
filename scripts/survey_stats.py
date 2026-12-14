@@ -19,6 +19,14 @@ Two questions were asked, and they are analysed separately.
 Each participant rated one bounding-box image and one heatmap for every class,
 so every comparison is paired within the participant.
 
+The preregistration (OSF 9qsxg, q17) specifies linear mixed models in
+statsmodels (MixedLM) with the ratings clustered by participant and by image. The
+rows "mixed model" fit that for the capture ratings: format as the fixed effect,
+crossed random intercepts for participant and for item, REML. The released
+ratings carry no image id (each participant saw one image per class and format),
+so the item is the class. The Wilcoxon and paired t rows are kept beside it; the
+mixed model is the preregistered analysis.
+
 Free-text comments. Each comment was coded once by ChatGPT, one sentiment towards
 the format per comment (positive, negative, mixed, neutral) and any of five themes:
 C clarity or ease, A accuracy of the display against the object, B boundaries or
@@ -42,6 +50,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import statsmodels.formula.api as smf
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +72,33 @@ def paired(a: np.ndarray, b: np.ndarray) -> dict:
     return {"n": len(a), "mean_bb": float(a.mean()), "mean_ht": float(b.mean()),
             "wilcoxon_W": float(w.statistic), "wilcoxon_p": float(w.pvalue),
             "t": float(t.statistic), "t_p": float(t.pvalue)}
+
+
+def mixed_model(d: pd.DataFrame, classes: list[str]) -> dict:
+    """rating ~ format with random intercepts for participant and item (class).
+
+    Crossed random effects in statsmodels are variance components inside one
+    all-encompassing group. Returns the fixed effect of the bounding box
+    (bb minus heatmap) and the variance components.
+    """
+    long = pd.concat([
+        pd.DataFrame({"participant": d["participant"].to_numpy(), "item": c,
+                      "bb": 1.0 if fmt == "bb" else 0.0,
+                      "rating": d[f"{c}_{fmt}"].to_numpy(float)})
+        for fmt in ("bb", "ht") for c in classes], ignore_index=True)
+    long["all"] = 1
+    fit = smf.mixedlm(
+        "rating ~ bb", long, groups="all", re_formula="0",
+        vc_formula={"participant": "0 + C(participant)", "item": "0 + C(item)"},
+    ).fit(reml=True, method="lbfgs")
+    assert fit.converged
+    vc = dict(zip(fit.model.exog_vc.names, fit.vcomp))
+    return {"n": len(long), "mean_bb": float(long.loc[long.bb == 1, "rating"].mean()),
+            "mean_ht": float(long.loc[long.bb == 0, "rating"].mean()),
+            "lmm_coef": float(fit.params["bb"]), "lmm_se": float(fit.bse["bb"]),
+            "lmm_z": float(fit.tvalues["bb"]), "lmm_p": float(fit.pvalues["bb"]),
+            "lmm_var_participant": float(vc["participant"]),
+            "lmm_var_item": float(vc["item"]), "lmm_var_residual": float(fit.scale)}
 
 
 def main() -> None:
@@ -94,6 +130,10 @@ def main() -> None:
     # the same, one mean per participant
     rows.append({"analysis": "capture", "group": "pooled, per participant",
                  **paired(pooled_bb.mean(1), pooled_ht.mean(1))})
+
+    # the preregistered analysis: crossed random effects for participant and item
+    rows.append({"analysis": "capture", "group": "mixed model, participant + item",
+                 **mixed_model(d, CLASSES)})
 
     per_class = []
     for c in CLASSES:
@@ -142,6 +182,10 @@ def main() -> None:
     rows.append({"analysis": "sensitivity: capture", "group": f"{group}, pooled, per rating",
                  **paired(okbb.ravel(), okht.ravel())})
 
+    rows.append({"analysis": "sensitivity: capture",
+                 "group": f"{group}, mixed model, participant + item",
+                 **mixed_model(ok, CLASSES)})
+
     OUT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(OUT / "survey_stats.csv", index=False)
     pd.DataFrame(counts).to_csv(OUT / "survey_counts.csv", index=False)
@@ -151,6 +195,9 @@ def main() -> None:
     pd.set_option("display.width", 220)
     print(show[show.analysis.isin(["comprehension", "capture"])]
           .drop(columns=["analysis"]).round(4).to_string(index=False))
+    print(show[show.group.astype(str).str.contains("mixed model", na=False)]
+          [["analysis", "n", "lmm_coef", "lmm_se", "lmm_z", "lmm_p"]]
+          .round(4).to_string(index=False))
     print(pd.DataFrame(counts).pivot(index="answer", columns="format",
                                      values="n").to_string())
     print(f"wrote {OUT / 'survey_stats.csv'} and {OUT / 'survey_counts.csv'}")

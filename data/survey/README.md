@@ -23,9 +23,10 @@ python scripts/survey_stats.py
 writes `results/metrics/survey_stats.csv` and `survey_counts.csv`, the source of every
 user-study number in the paper: the means 4.06 and 3.49 and their Wilcoxon and paired t
 tests (`comprehension`), the pooled and per-class means of the capture ratings with
-Bonferroni-corrected Wilcoxon tests (`capture`), and the counts of the coded comments.
-The paper's numbers use all 270 participants. The rows `sensitivity: ...` repeat the two
-overall comparisons without the participants who failed an attention check.
+Bonferroni-corrected Wilcoxon tests (`capture`), the preregistered linear mixed model of the capture ratings
+(format as fixed effect, crossed random intercepts for participant and class; `lmm_*` columns), and the counts of the coded comments.
+The paper's numbers use all 270 participants. The rows `sensitivity: ...` repeat the overall comparisons without the participants who failed an
+attention check.
 
 ## Coded comments
 
